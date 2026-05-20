@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalp Krizi Risk Analizoru - Bulanik Mantik</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+
+        :root {
+            --glass-bg: rgba(30, 41, 59, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --primary: #ef4444;
+            --primary-glow: rgba(239, 68, 68, 0.4);
+            --accent: #f43f5e;
+            --bg-dark: #020617;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-bg: rgba(15, 23, 42, 0.6);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 0% 0%, rgba(239, 68, 68, 0.18), transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(244, 63, 94, 0.1), transparent 40%),
+                linear-gradient(to bottom right, #020617, #0f172a);
+            background-attachment: fixed;
+            color: var(--text-light);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 95%;
+            margin: 3rem auto;
+            padding: 3rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        }
+
+        header {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #fb7185, #ef4444, #b91c1c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 8px rgba(239, 68, 68, 0.25));
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.25rem;
+            font-weight: 300;
+            margin-top: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--glass-border), transparent);
+        }
+
+        .inputs-section { display: flex; flex-direction: column; gap: 1.2rem; }
+
+        .input-group {
+            background: var(--card-bg);
+            padding: 1.3rem 1.5rem;
+            border-radius: 18px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-group:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+            background: rgba(30, 41, 59, 0.7);
+        }
+
+        .input-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-light);
+            letter-spacing: 0.3px;
+        }
+
+        .value-display {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--primary);
+            padding: 0.35rem 0.9rem;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.1);
+        }
+
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]:focus { outline: none; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px; width: 22px;
+            border-radius: 50%;
+            background: #fff;
+            border: 4px solid var(--primary);
+            cursor: pointer;
+            margin-top: -9px;
+            box-shadow: 0 0 15px var(--primary-glow);
+            transition: all 0.2s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); box-shadow: 0 0 20px var(--primary-glow); }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 5px; cursor: pointer;
+            background: rgba(255,255,255,0.08);
+            border-radius: 3px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .results-section { display: flex; flex-direction: column; gap: 2rem; }
+
+        .score-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+            border: 1px solid var(--primary-glow);
+            border-radius: 28px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        .score-card::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+            opacity: 0.1;
+            pointer-events: none;
+            animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse { 0%,100% { opacity: 0.05; } 50% { opacity: 0.15; } }
+
+        .score-title {
+            font-size: 1rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+        }
+        .score-value {
+            font-size: 5.5rem;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 0 30px var(--primary-glow);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            font-variant-numeric: tabular-nums;
+        }
+        .score-status {
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--primary);
+        }
+        .live-indicator {
+            display: inline-block;
+            font-size: 0.75rem;
+            color: #22c55e;
+            margin-top: 0.5rem;
+            letter-spacing: 1px;
+        }
+        .live-indicator::before {
+            content: '';
+            display: inline-block;
+            width: 8px; height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: blink 1.5s infinite;
+        }
+        @keyframes blink { 50% { opacity: 0.3; } }
+
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+        }
+        .chart-container img { max-width: 100%; border-radius: 12px; transition: transform 0.3s ease; }
+        .chart-container img:hover { transform: scale(1.02); }
+
+        .active-rules-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            max-height: 350px;
+            overflow-y: auto;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+        }
+
+        .rule-item {
+            background: rgba(255,255,255,0.03);
+            margin-bottom: 0.7rem;
+            padding: 1rem 1.2rem;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            border-left: 4px solid var(--primary);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .rule-item:hover { background: rgba(255,255,255,0.06); transform: translateX(4px); }
+        .rule-strength {
+            font-weight: 800;
+            background: rgba(239, 68, 68, 0.2);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .scenario-section { grid-column: 1 / -1; margin-top: 2rem; }
+        .scenario-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .scenario-btn {
+            padding: 1.2rem 1rem;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            background: var(--card-bg);
+            color: var(--text-light);
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-align: left;
+            line-height: 1.4;
+        }
+        .scenario-btn:hover { transform: translateY(-3px); border-color: var(--primary); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+        .scenario-btn .emoji { font-size: 1.4rem; display: block; margin-bottom: 0.3rem; }
+        .scenario-btn .desc { font-size: 0.78rem; color: var(--text-muted); font-weight: 400; margin-top: 0.3rem; }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            font-size: 0.9rem;
+        }
+        .comparison-table th, .comparison-table td {
+            padding: 0.8rem 0.7rem;
+            text-align: center;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .comparison-table th {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--text-light);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+        }
+        .comparison-table tr:hover td { background: rgba(255,255,255,0.03); }
+        .comparison-table .cat-badge {
+            display: inline-block;
+            padding: 0.25rem 0.7rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.78rem;
+            color: #fff;
+        }
+
+        .membership-gallery {
+            grid-column: 1 / -1;
+            margin-top: 3rem;
+            padding-top: 3rem;
+            border-top: 1px solid var(--glass-border);
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+        .gallery-item {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 1.2rem;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .gallery-item:hover { transform: translateY(-5px); border-color: rgba(255,255,255,0.2); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3); }
+        .gallery-item img { max-width: 100%; border-radius: 12px; }
+
+        button.primary-btn {
+            background: linear-gradient(135deg, var(--primary), #b91c1c);
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: inherit;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 25px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,0.2);
+            margin-top: 0.5rem;
+            width: 100%;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        button.primary-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,0.3); }
+        button.primary-btn:active { transform: translateY(1px); }
+
+        @media (max-width: 1024px) { .container { grid-template-columns: 1fr; padding: 2rem; } }
+        @media (max-width: 600px) { h1 { font-size: 2.2rem; } .score-value { font-size: 4rem; } }
+
+        .loading-spinner {
+            display: none;
+            width: 36px; height: 36px;
+            border: 3px solid rgba(255,255,255,0.05);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            margin: 1rem auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>&#10084;&#65039; Kalp Krizi Risk Analizoru</h1>
+            <p class="subtitle">Bulanik Mantik Tabanli Klinik Karar Destek Sistemi &middot; 6 Giris &middot; 25 Kural</p>
+        </header>
+
+        <!-- SOL: Giris Parametreleri -->
+        <div class="inputs-section">
+            <h2 class="section-title">1. Klinik Giris Parametreleri</h2>
+
+            <div class="input-group">
+                <div class="input-header">
+                    <label>Yas (yil)</label>
+                    <span class="value-display" id="val_yas">45</span>
+                </div>
+                <input type="range" id="yas" min="18" max="90" step="1" value="45" oninput="onSliderChange('yas')">
+            </div>
+
+            <div class="input-group">
+                <div class="input-header">
+                    <label>Kolesterol (mg/dL)</label>
+                    <span class="value-display" id="val_kolesterol">200</span>
+                </div>
+                <input type="range" id="kolesterol" min="100" max="400" step="1" value="200" oninput="onSliderChange('kolesterol')">
+            </div>
+
+            <div class="input-group">
+                <div class="input-header">
+                    <label>Sistolik Tansiyon (mmHg)</label>
+                    <span class="value-display" id="val_tansiyon">120</span>
+                </div>
+                <input type="range" id="tansiyon" min="80" max="200" step="1" value="120" oninput="onSliderChange('tansiyon')">
+            </div>
+
+            <div class="input-group">
+                <div class="input-header">
+                    <label>Nabiz (bpm)</label>
+                    <span class="value-display" id="val_nabiz">75</span>
+                </div>
+                <input type="range" id="nabiz" min="40" max="180" step="1" value="75" oninput="onSliderChange('nabiz')">
+            </div>
+
+            <div class="input-group">
+                <div class="input-header">
+                    <label>Aclik Kan Sekeri (mg/dL)</label>
+                    <span class="value-display" id="val_kan_sekeri">100</span>
+                </div>
+                <input type="range" id="kan_sekeri" min="60" max="300" step="1" value="100" oninput="onSliderChange('kan_sekeri')">
+            </div>
+
+            <div class="input-group">
+                <div class="input-header">
+                    <label>BMI (kg/m&sup2;)</label>
+                    <span class="value-display" id="val_bmi">24</span>
+                </div>
+                <input type="range" id="bmi" min="15" max="45" step="1" value="24" oninput="onSliderChange('bmi')">
+            </div>
+
+            <button class="primary-btn" onclick="calculateRisk()">Risk Skorunu Yeniden Hesapla</button>
+        </div>
+
+        <!-- SAG: Sonuclar -->
+        <div class="results-section">
+            <h2 class="section-title">2. Bulanik Cikarim Sonucu (Centroid)</h2>
+
+            <div class="score-card">
+                <div class="score-title">KALP KRIZI RISK SKORU</div>
+                <div class="score-value" id="risk_score">--</div>
+                <div class="score-status" id="risk_status">Bekleniyor</div>
+                <div class="live-indicator" id="live_indicator" style="display:none;">CANLI &middot; Slider hareket ettikce otomatik hesaplaniyor</div>
+            </div>
+
+            <div class="chart-container">
+                <div class="loading-spinner" id="spinner"></div>
+                <img id="result_graph" style="display: none;" alt="Bulanik Cikis Grafigi">
+                <p id="placeholder_text" style="color: #64748b;">Slider'i hareket ettirin, sonuc anlik gosterilecek.</p>
+            </div>
+
+            <h2 class="section-title">3. Aktiflesen Kurallar (Cikarim Motoru)</h2>
+            <div class="active-rules-container" id="rules_container">
+                <p style="color: #64748b; text-align: center; margin-top: 1rem;">Aktiflesen kurallar burada listelenecektir.</p>
+            </div>
+        </div>
+
+        <!-- TAM GENISLIK: Test Senaryolari + Karsilastirma Tablosu -->
+        <div class="scenario-section">
+            <h2 class="section-title">4. Hazir Test Senaryolari</h2>
+            <div class="scenario-buttons">
+                <button class="scenario-btn" onclick="loadScenario('saglikli')">
+                    <span class="emoji">&#128106;</span>
+                    Saglikli Genc
+                    <div class="desc">25y, kol 150, tans 110, nab 70, sek 90, BMI 22</div>
+                </button>
+                <button class="scenario-btn" onclick="loadScenario('orta')">
+                    <span class="emoji">&#129489;&#127995;</span>
+                    Orta Riskli
+                    <div class="desc">55y, kol 240, tans 140, nab 85, sek 130, BMI 28</div>
+                </button>
+                <button class="scenario-btn" onclick="loadScenario('yuksek')">
+                    <span class="emoji">&#129489;&#127995;&#8205;&#9879;&#65039;</span>
+                    Yuksek Riskli
+                    <div class="desc">65y, kol 280, tans 150, nab 95, sek 140, BMI 30</div>
+                </button>
+                <button class="scenario-btn" onclick="loadScenario('kritik')">
+                    <span class="emoji">&#128680;</span>
+                    Kritik Hasta
+                    <div class="desc">80y, kol 350, tans 180, nab 110, sek 220, BMI 35</div>
+                </button>
+            </div>
+
+            <h2 class="section-title">5. Senaryo Karsilastirma Tablosu</h2>
+            <table class="comparison-table" id="comparison_table">
+                <thead>
+                    <tr>
+                        <th>Senaryo</th>
+                        <th>Yas</th>
+                        <th>Kol.</th>
+                        <th>Tans.</th>
+                        <th>Nab.</th>
+                        <th>Sek.</th>
+                        <th>BMI</th>
+                        <th>Risk</th>
+                        <th>Kategori</th>
+                    </tr>
+                </thead>
+                <tbody id="comparison_tbody">
+                    <tr><td colspan="9" style="color:#64748b;">Test senaryolari arka planda otomatik calistirilacak...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TAM GENISLIK: Tum Kural Tabani -->
+        <div class="scenario-section">
+            <h2 class="section-title">6. Sistemde Tanimli Kural Tabani (25 Kural)</h2>
+            <div class="active-rules-container" id="all_rules_container" style="max-height: 400px;">
+                <div class="loading-spinner" style="display: block;"></div>
+            </div>
+        </div>
+
+        <!-- TAM GENISLIK: Uyelik Fonksiyonlari Galerisi -->
+        <div class="membership-gallery">
+            <h2 class="section-title" style="text-align: center;">7. Tum Uyelik Fonksiyonu Grafikleri</h2>
+            <p style="text-align: center; color: #94a3b8; margin-bottom: 2rem;">6 giris + 1 cikis degiskeni icin matplotlib uyelik fonksiyonlari.</p>
+            <div class="gallery-grid" id="membership_gallery_grid">
+                <div class="loading-spinner" id="gallery_spinner" style="display: block;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // -----------------------------------------------------------------
+        // Yardimcilar
+        // -----------------------------------------------------------------
+        const SLIDER_IDS = ['yas','kolesterol','tansiyon','nabiz','kan_sekeri','bmi'];
+
+        function updateVal(id) {
+            document.getElementById('val_' + id).innerText = document.getElementById(id).value;
+        }
+
+        // Debounce: slider hareket ettikce 250ms gecikme ile hesaplama tetiklenir.
+        let debounceTimer = null;
+        function onSliderChange(id) {
+            updateVal(id);
+            document.getElementById('live_indicator').style.display = 'inline-block';
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => calculateRisk(false), 250);
+        }
+
+        // -----------------------------------------------------------------
+        // Hazir test senaryolari
+        // -----------------------------------------------------------------
+        const SCENARIOS = {
+            saglikli: { label: 'Saglikli Genc', yas: 25, kolesterol: 150, tansiyon: 110, nabiz: 70,  kan_sekeri: 90,  bmi: 22 },
+            orta:     { label: 'Orta Riskli',   yas: 55, kolesterol: 240, tansiyon: 140, nabiz: 85,  kan_sekeri: 130, bmi: 28 },
+            yuksek:   { label: 'Yuksek Riskli', yas: 65, kolesterol: 280, tansiyon: 150, nabiz: 95,  kan_sekeri: 140, bmi: 30 },
+            kritik:   { label: 'Kritik Hasta',  yas: 80, kolesterol: 350, tansiyon: 180, nabiz: 110, kan_sekeri: 220, bmi: 35 },
+        };
+
+        function loadScenario(key) {
+            const s = SCENARIOS[key];
+            SLIDER_IDS.forEach(id => {
+                document.getElementById(id).value = s[id];
+                updateVal(id);
+            });
+            calculateRisk(true);
+        }
+
+        // -----------------------------------------------------------------
+        // Sayfa yuklenince: uyelik grafikleri, kurallar, baslangic hesaplama,
+        // ve karsilastirma tablosu icin tum senaryolar arka planda calistirilir.
+        // -----------------------------------------------------------------
+        document.addEventListener("DOMContentLoaded", async () => {
+            // Uyelik fonksiyonu grafikleri
+            try {
+                const response = await fetch('/get_membership_graphs');
+                const graphs = await response.json();
+                const grid = document.getElementById('membership_gallery_grid');
+                grid.innerHTML = '';
+                for (const [key, b64url] of Object.entries(graphs)) {
+                    grid.innerHTML += `<div class="gallery-item"><img src="${b64url}" alt="${key} grafigi"></div>`;
+                }
+            } catch (e) { console.error("Uyelik grafikleri yuklenemedi:", e); }
+
+            // Tum kurallar
+            try {
+                const rulesResponse = await fetch('/get_all_rules');
+                const allRules = await rulesResponse.json();
+                const rulesContainer = document.getElementById('all_rules_container');
+                rulesContainer.innerHTML = '';
+                allRules.forEach((kural, index) => {
+                    rulesContainer.innerHTML += `
+                        <div class="rule-item" style="border-left-color: #f59e0b;">
+                            <span style="color: #f59e0b; font-weight: bold; margin-right: 10px;">Kural ${index + 1}:</span>
+                            <span style="flex:1;">${kural}</span>
+                        </div>`;
+                });
+            } catch (e) { console.error("Kurallar yuklenemedi:", e); }
+
+            // Karsilastirma tablosu: 4 senaryoyu arka planda calistir
+            await runAllScenariosToTable();
+
+            // Baslangic icin varsayilan slider degerleriyle bir hesaplama yap
+            calculateRisk(false);
+        });
+
+        // -----------------------------------------------------------------
+        // Hesaplama (debounce'li, slider hareketinde otomatik tetiklenir)
+        // -----------------------------------------------------------------
+        async function calculateRisk(showSpinner) {
+            const spinner = document.getElementById('spinner');
+            const graph = document.getElementById('result_graph');
+            const placeholder = document.getElementById('placeholder_text');
+            const rulesContainer = document.getElementById('rules_container');
+
+            if (showSpinner) {
+                spinner.style.display = 'block';
+                placeholder.style.display = 'none';
+            }
+
+            const data = {};
+            SLIDER_IDS.forEach(id => { data[id] = document.getElementById(id).value; });
+
+            try {
+                const response = await fetch('/calculate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('risk_score').innerText = result.score;
+                    document.getElementById('risk_status').innerText = result.category;
+                    document.getElementById('risk_status').style.color = result.color;
+                    document.documentElement.style.setProperty('--primary', result.color);
+                    document.documentElement.style.setProperty('--primary-glow', result.color + '66');
+
+                    graph.src = result.graph;
+                    graph.style.display = 'block';
+                    placeholder.style.display = 'none';
+
+                    rulesContainer.innerHTML = '';
+                    if (result.active_rules.length > 0) {
+                        result.active_rules.forEach(r => {
+                            rulesContainer.innerHTML += `
+                                <div class="rule-item">
+                                    <span>${r.kural}</span>
+                                    <span class="rule-strength">&#10084; Etki: ${r.aktivasyon}</span>
+                                </div>`;
+                        });
+                    } else {
+                        rulesContainer.innerHTML = '<p style="color: #64748b; text-align: center;">Bu giris kombinasyonunda hicbir kural aktiflesmedi.</p>';
+                    }
+                } else {
+                    placeholder.innerText = "Hata: " + result.error;
+                    placeholder.style.display = 'block';
+                }
+            } catch (e) {
+                console.error('Hesaplama hatasi:', e);
+                placeholder.innerText = "Sunucuya baglanilamadi.";
+                placeholder.style.display = 'block';
+            } finally {
+                spinner.style.display = 'none';
+            }
+        }
+
+        // -----------------------------------------------------------------
+        // Senaryolari arka planda calistir, tabloyu doldur
+        // -----------------------------------------------------------------
+        async function runAllScenariosToTable() {
+            const tbody = document.getElementById('comparison_tbody');
+            tbody.innerHTML = '';
+            for (const [key, s] of Object.entries(SCENARIOS)) {
+                try {
+                    const response = await fetch('/calculate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            yas: s.yas, kolesterol: s.kolesterol, tansiyon: s.tansiyon,
+                            nabiz: s.nabiz, kan_sekeri: s.kan_sekeri, bmi: s.bmi,
+                        }),
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td style="text-align:left; font-weight:600;">${s.label}</td>
+                                <td>${s.yas}</td>
+                                <td>${s.kolesterol}</td>
+                                <td>${s.tansiyon}</td>
+                                <td>${s.nabiz}</td>
+                                <td>${s.kan_sekeri}</td>
+                                <td>${s.bmi}</td>
+                                <td style="font-weight:800; color:${result.color};">${result.score}</td>
+                                <td><span class="cat-badge" style="background:${result.color};">${result.category}</span></td>
+                            </tr>`;
+                    }
+                } catch (e) { console.error('Senaryo hatasi:', e); }
+            }
+        }
+    </script>
+</body>
+</html>
